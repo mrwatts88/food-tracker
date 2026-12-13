@@ -27,7 +27,8 @@ async function refreshAll() {
     entryDividerStore.fetchEntries(),
     liftStore.fetchLifts(),
     nutritionStore.refreshData(),
-    weightStore.fetchEntries()
+    weightStore.fetchEntries(),
+    appStore.fetchHideWeight()
   ])
 }
 

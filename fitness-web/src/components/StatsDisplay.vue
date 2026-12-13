@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useAppStore } from '@/stores/app'
 import { useCalorieStore } from '@/stores/calorie'
 import { useWeightStore } from '@/stores/weight'
 import WeightChart from './WeightChart.vue'
 
+const appStore = useAppStore()
 const calorieStore = useCalorieStore()
 const weightStore = useWeightStore()
 
@@ -138,8 +140,10 @@ const closestToGoalDisplay = computed(() => {
       <div class="stats-card stats-card--goal">
         <div class="stats-card-label">Until Goal</div>
         <div class="stats-card-content">
-          <div class="stats-card-value weight">{{ poundsToGoalDisplay }}</div>
-          <div class="stats-card-detail">{{ closestToGoalDisplay }}</div>
+          <div class="stats-card-value weight">
+            {{ appStore.hideWeight ? 'Hidden' : poundsToGoalDisplay }}
+          </div>
+          <div v-if="!appStore.hideWeight" class="stats-card-detail">{{ closestToGoalDisplay }}</div>
           <div class="stats-card-detail stats-card-detail--target">target {{ goalWeightDisplay }} lb</div>
         </div>
       </div>

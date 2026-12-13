@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 
 import UnlockScheduleEditor from '@/components/UnlockScheduleEditor.vue'
 import { configApi, goalWeightApi } from '@/services/api'
+import { useAppStore } from '@/stores/app'
 import { useCalorieStore } from '@/stores/calorie'
 import { useNutritionStore } from '@/stores/nutrition'
 import type { ConfigValue } from '@/types'
@@ -14,6 +15,8 @@ type EditableConfigValue = ConfigValue & {
 }
 
 const router = useRouter()
+const appStore = useAppStore()
+const savingHideWeight = ref(false)
 const calorieStore = useCalorieStore()
 const nutritionStore = useNutritionStore()
 const loading = ref(true)
@@ -119,7 +122,24 @@ async function saveGoalWeight() {
   }
 }
 
-onMounted(fetchValues)
+async function toggleHideWeight() {
+  savingHideWeight.value = true
+  error.value = null
+
+  try {
+    await appStore.setHideWeight(!appStore.hideWeight)
+  } catch (saveError) {
+    console.error('Failed to update hide weight:', saveError)
+    error.value = 'Hide weight could not be saved.'
+  } finally {
+    savingHideWeight.value = false
+  }
+}
+
+onMounted(() => {
+  fetchValues()
+  appStore.fetchHideWeight()
+})
 </script>
 
 <template>
@@ -141,6 +161,24 @@ onMounted(fetchValues)
 
     <div v-if="loading" class="settings-loading">Loading settings...</div>
     <form v-else class="settings-list" @submit.prevent>
+      <div class="settings-row settings-row--toggle">
+        <label for="config-hide-weight">
+          Hide weight
+          <small>Hides weight numbers everywhere. Weigh-ins still count toward your targets.</small>
+        </label>
+        <button
+          id="config-hide-weight"
+          class="settings-toggle"
+          :class="{ 'settings-toggle--on': appStore.hideWeight }"
+          type="button"
+          role="switch"
+          :aria-checked="appStore.hideWeight"
+          :disabled="savingHideWeight"
+          @click="toggleHideWeight"
+        >
+          <span class="settings-toggle-knob"></span>
+        </button>
+      </div>
       <div class="settings-row">
         <label for="config-goal-weight">
           Goal weight
@@ -305,6 +343,46 @@ onMounted(fetchValues)
   font-size: 12px;
   font-weight: 800;
   cursor: pointer;
+}
+
+.settings-row--toggle {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.settings-toggle {
+  position: relative;
+  width: 52px;
+  height: 32px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  background: var(--color-surface);
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.settings-toggle--on {
+  border-color: rgba(16, 185, 129, 0.5);
+  background: rgba(16, 185, 129, 0.45);
+}
+
+.settings-toggle-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--color-text);
+  transition: transform 0.2s ease;
+}
+
+.settings-toggle--on .settings-toggle-knob {
+  transform: translateX(20px);
+}
+
+.settings-toggle:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
 }
 
 .settings-save:disabled {

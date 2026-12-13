@@ -257,7 +257,10 @@ const overdrawMessage = computed(() => {
   )}.`
 })
 
-const weightValue = computed(() => weightStore.todayWeight?.amount.toFixed(1) ?? '-')
+const weightValue = computed(() => {
+  if (!weightStore.todayWeight) return '-'
+  return appStore.hideWeight ? '✓' : weightStore.todayWeight.amount.toFixed(1)
+})
 const weightDetail = computed(() =>
   weightStore.todayWeight ? 'Latest entry for today' : 'No weight logged today',
 )

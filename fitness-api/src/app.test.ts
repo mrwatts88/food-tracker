@@ -2555,3 +2555,28 @@ describe('weight entries', () => {
     expect((await postWeight({ amount: 200, date: 'yesterday' })).status).toBe(400)
   })
 })
+
+describe('hide weight setting', () => {
+  it('defaults to off and saves a toggle', async () => {
+    await db.delete(appSettings)
+
+    await expect((await app.request('/api/hide-weight')).json()).resolves.toEqual({ hideWeight: false })
+
+    const saveResponse = await app.request('/api/hide-weight', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ hideWeight: true })
+    })
+    expect(saveResponse.status).toBe(200)
+    await expect((await app.request('/api/hide-weight')).json()).resolves.toEqual({ hideWeight: true })
+
+    const badResponse = await app.request('/api/hide-weight', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ hideWeight: 'yes' })
+    })
+    expect(badResponse.status).toBe(400)
+
+    await db.delete(appSettings)
+  })
+})

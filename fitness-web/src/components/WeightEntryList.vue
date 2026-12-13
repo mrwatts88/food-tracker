@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { useAppStore } from '@/stores/app'
 import { useWeightStore } from '@/stores/weight'
 
+const appStore = useAppStore()
 const weightStore = useWeightStore()
 const deletingDate = ref<string | null>(null)
 
@@ -25,7 +27,9 @@ async function handleDelete(date: string) {
       <div v-for="entry in weightStore.entries" :key="entry.createdAt" class="entry-item">
         <div class="entry-info">
           <div class="entry-date">{{ formatDate(entry.createdAt) }}</div>
-          <div class="entry-amount">{{ entry.amount.toFixed(1) }} lbs</div>
+          <div class="entry-amount">
+            {{ appStore.hideWeight ? 'Logged' : `${entry.amount.toFixed(1)} lbs` }}
+          </div>
         </div>
         <button
           class="delete-button"

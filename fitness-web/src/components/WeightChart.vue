@@ -10,6 +10,7 @@ import {
   Filler
 } from 'chart.js'
 import type { WeightEntry } from '@/types'
+import { useAppStore } from '@/stores/app'
 import { useCalorieStore } from '@/stores/calorie'
 import { useWeightStore } from '@/stores/weight'
 
@@ -24,6 +25,7 @@ const warningColor = '#dc2626'
 const goalLineColor = 'rgba(245, 158, 11, 0.9)'
 const trendLineColor = 'rgba(229, 231, 235, 0.85)'
 
+const appStore = useAppStore()
 const calorieStore = useCalorieStore()
 const weightStore = useWeightStore()
 
@@ -116,6 +118,7 @@ const chartOptions = computed(() => {
         min: Math.floor((min - padding) * 2) / 2,
         max: Math.ceil((max + padding) * 2) / 2,
         ticks: {
+          display: !appStore.hideWeight,
           color: '#9ca3af',
           font: { size: 11 }
         },
@@ -132,7 +135,10 @@ const chartOptions = computed(() => {
   <div v-if="recentEntries.length > 1" class="weight-chart">
     <div class="chart-label">Weight — Last {{ recentEntries.length }} Entries</div>
     <div v-if="trendReadout" class="trend-readout">
-      Scale {{ trendReadout.scale }} · Trend {{ trendReadout.trend }} · {{ trendReadout.water }} water
+      <template v-if="appStore.hideWeight">{{ trendReadout.water }} water</template>
+      <template v-else>
+        Scale {{ trendReadout.scale }} · Trend {{ trendReadout.trend }} · {{ trendReadout.water }} water
+      </template>
     </div>
     <div class="chart-container">
       <Line :data="chartData" :options="chartOptions" />

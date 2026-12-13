@@ -40,7 +40,7 @@ import {
   getDailyGoalStreakStatus,
   syncDailyGoalStreak
 } from './lib/daily-goal-streak'
-import { getGoalWeight, saveGoalWeight } from './lib/goal-weight'
+import { getGoalWeight, getHideWeight, saveGoalWeight, saveHideWeight } from './lib/goal-weight'
 import { DEFAULT_GOAL_CONFIG, getGoalConfig } from './lib/goals'
 import { getNutritionInsights } from './lib/nutrition-insights'
 import { formatDate, formatTimestamp, getTodayBounds } from './lib/time'
@@ -84,6 +84,10 @@ const weightEntrySchema = z.object({
 
 const goalWeightSchema = z.object({
   goalWeight: z.number().positive().max(1000)
+})
+
+const hideWeightSchema = z.object({
+  hideWeight: z.boolean()
 })
 
 const configMetricSchema = z.string().trim().min(1).max(64).regex(/^[a-z0-9_]+$/)
@@ -597,6 +601,17 @@ export function createApp(dependencies: AppDependencies = {}) {
     const input = goalWeightSchema.parse(await c.req.json())
 
     return c.json({ goalWeight: await saveGoalWeight(runtime.db, input.goalWeight) })
+  })
+
+  app.get('/hide-weight', async c => {
+    const runtime = getRuntime(dependencies, config, notifier)
+    return c.json({ hideWeight: await getHideWeight(runtime.db) })
+  })
+
+  app.put('/hide-weight', async c => {
+    const runtime = getRuntime(dependencies, config, notifier)
+    const input = hideWeightSchema.parse(await c.req.json())
+    return c.json({ hideWeight: await saveHideWeight(runtime.db, input.hideWeight) })
   })
 
   app.get('/tdee', async c => {

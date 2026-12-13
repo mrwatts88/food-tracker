@@ -103,6 +103,11 @@ export const goalWeightApi = {
   save: (goalWeight: number) => api.put<{ goalWeight: number }>('/goal-weight', { goalWeight }),
 }
 
+export const hideWeightApi = {
+  get: () => api.get<{ hideWeight: boolean }>('/hide-weight'),
+  save: (hideWeight: boolean) => api.put<{ hideWeight: boolean }>('/hide-weight', { hideWeight }),
+}
+
 export const weightApi = {
   getEntries: () => api.get<WeightEntry[]>('/weight'),
   addEntry: (amount: number) => api.post<WeightEntry>('/weight', { amount }),
