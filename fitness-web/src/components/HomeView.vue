@@ -34,10 +34,12 @@ async function refreshAll() {
 onMounted(async () => {
   await refreshAll()
 
-  if (!weightStore.todayWeight) {
-    appStore.setMode('weight')
-    appStore.setActiveMetric('weight')
-  }
+  // Disabled: weight now syncs from Apple Health via an iOS Shortcut, often a day late,
+  // so a missing weight for today no longer means it needs typing in.
+  // if (!weightStore.todayWeight) {
+  //   appStore.setMode('weight')
+  //   appStore.setActiveMetric('weight')
+  // }
 })
 </script>
 
