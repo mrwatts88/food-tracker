@@ -1,3 +1,4 @@
+import { DateTime } from 'luxon'
 import { and, asc, desc, eq, gte, lte, max } from 'drizzle-orm'
 import { Hono } from 'hono'
 import { cors } from 'hono/cors'
@@ -76,7 +77,9 @@ const textParseSchema = z.object({
 })
 
 const weightEntrySchema = z.object({
-  amount: z.number().positive()
+  amount: z.number().positive(),
+  // Optional local date (YYYY-MM-DD) so automations can backfill past weigh-ins.
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional()
 })
 
 const goalWeightSchema = z.object({
@@ -546,12 +549,17 @@ export function createApp(dependencies: AppDependencies = {}) {
     const runtime = getRuntime(dependencies, config, notifier)
     const input = weightEntrySchema.parse(await c.req.json())
     const today = getTodayBounds(runtime.now(), runtime.config.appTimezone)
+    const entryDate = input.date ?? today.localDate
+
+    if (!DateTime.fromISO(entryDate).isValid || entryDate > today.localDate) {
+      throw new ApiError(400, 'Weight date must be a valid date that is not in the future')
+    }
 
     const [entry] = await runtime.db
       .insert(weightEntries)
       .values({
         amount: input.amount,
-        createdAt: today.localDate
+        createdAt: entryDate
       })
       .onConflictDoUpdate({
         target: weightEntries.createdAt,

@@ -2523,3 +2523,35 @@ describe('fiber entries', () => {
     await clearTrackingData()
   })
 })
+
+describe('weight entries', () => {
+  async function postWeight(body: object) {
+    return app.request('/api/weight', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    })
+  }
+
+  it('logs today by default and upserts a past date when one is given', async () => {
+    await clearTrackingData()
+
+    expect((await postWeight({ amount: 200.4 })).status).toBe(201)
+    expect((await postWeight({ amount: 201.2, date: '2026-03-15' })).status).toBe(201)
+    expect((await postWeight({ amount: 201.0, date: '2026-03-15' })).status).toBe(201)
+
+    const listResponse = await app.request('/api/weight')
+    await expect(listResponse.json()).resolves.toEqual([
+      { amount: 200.4, createdAt: '2026-03-17' },
+      { amount: 201.0, createdAt: '2026-03-15' }
+    ])
+
+    await clearTrackingData()
+  })
+
+  it('rejects future and malformed dates', async () => {
+    expect((await postWeight({ amount: 200, date: '2026-03-18' })).status).toBe(400)
+    expect((await postWeight({ amount: 200, date: '2026-13-45' })).status).toBe(400)
+    expect((await postWeight({ amount: 200, date: 'yesterday' })).status).toBe(400)
+  })
+})

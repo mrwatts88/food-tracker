@@ -65,7 +65,7 @@ Shared response/request types live in:
 - `GET /api/config`
 - `PUT /api/config/:metric`
 - `GET /api/weight`
-- `POST /api/weight`
+- `POST /api/weight` (`{ amount, date? }`; `date` is an optional local `YYYY-MM-DD`, not in the future, and upserts that day)
 - `DELETE /api/weight/:date`
 - `GET /api/tdee`
 
